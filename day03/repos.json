@@ -1,0 +1,27 @@
+[
+  {
+    "名字": "uwsgi-nginx-flask-docker",
+    "星星数": 3004,
+    "语言": "Python"
+  },
+  {
+    "名字": "uvicorn-gunicorn-fastapi-docker",
+    "星星数": 2914,
+    "语言": "Python"
+  },
+  {
+    "名字": "pydantic-sqlalchemy",
+    "星星数": 1410,
+    "语言": "Python"
+  },
+  {
+    "名字": "nginx-rtmp-docker",
+    "星星数": 1361,
+    "语言": "Shell"
+  },
+  {
+    "名字": "dockerswarm.rocks",
+    "星星数": 1149,
+    "语言": "Python"
+  }
+]
