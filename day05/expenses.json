@@ -1,0 +1,62 @@
+[
+    {
+        "item": "午饭",
+        "amount": 35,
+        "category": "餐饮"
+    },
+    {
+        "item": "打车",
+        "amount": 20,
+        "category": "交通"
+    },
+    {
+        "item": "买书",
+        "amount": 89,
+        "category": "学习"
+    },
+    {
+        "item": "看电影",
+        "amount": 50,
+        "category": "其他"
+    },
+    {
+        "item": "午饭",
+        "amount": 35,
+        "category": "餐饮"
+    },
+    {
+        "item": "打车",
+        "amount": 20,
+        "category": "交通"
+    },
+    {
+        "item": "买书",
+        "amount": 89,
+        "category": "学习"
+    },
+    {
+        "item": "看电影",
+        "amount": 50,
+        "category": "其他"
+    },
+    {
+        "item": "午饭",
+        "amount": 35,
+        "category": "餐饮"
+    },
+    {
+        "item": "打车",
+        "amount": 20,
+        "category": "交通"
+    },
+    {
+        "item": "买书",
+        "amount": 89,
+        "category": "学习"
+    },
+    {
+        "item": "看电影",
+        "amount": 50,
+        "category": "其他"
+    }
+]
