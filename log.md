@@ -1,0 +1,30 @@
+# 学习日志
+
+## Day 01（12/20）
+- 卡点：城市不存在时报 `KeyError: 'results'`，在出错的那一行前面 print 了 data，才发现 API 根本没返回 results 字段；`if "result" not in data` 少写了一个 s，导致正常的城市也被判成不存在；天气接口的坐标一开始写死成了杭州，查别的城市结果也一样
+- 今天学会的：API 和接口文档（网址、参数表、返回示例）、URL 参数拼接（`?` 和 `&`）、`requests.get` 的 params 和 timeout、字典 / 列表一层层取值、for + range、f-string、`sys.argv`、读 Traceback（先看最后一行，再找自己的文件）、`.gitignore`、git init / commit / push
+
+## Day 02（12/21）
+- 卡点：`test_status` 一开始没有发请求，判断的是自己传进去的数字，而不是服务器返回的 `r.status_code`；404 走进 else 之后没有 return，结果又请求了 3 次
+- 今天学会的：GET 和 POST 的区别（params 会全部变成字符串，json body 能保留类型）、请求头和 User-Agent、`timeout` 加 `try/except requests.Timeout`、状态码分类（401 不重试，429 / 500 重试）、指数退避重试（`time.sleep` + `wait *= 2`）
+
+## Day 03（12/22）
+- 卡点：只拿到 30 个仓库，查 GitHub 文档才知道默认分页 `per_page=30`，最大能设到 100；append 的时候把一个仓库拆成了 3 个字典；文件名又少写了一个 s（repo.json）
+- 今天学会的：分页、`sorted(key=函数, reverse=True)` 加切片取前 5、`json.dump` 的 `ensure_ascii=False` 和 `encoding="utf-8"`、响应头 `X-RateLimit-Limit` / `X-RateLimit-Remaining`（不带 token 每小时 60 次，带 token 5000 次）、`.env` + `python-dotenv` + `Authorization: Bearer`
+
+## Day 04（12/23）
+- 卡点：一开始每轮都是新请求，模型记不住名字；AI 的回答 append 进去时 role 写成了 user；key 错误时报的是 `KeyError: 'choices'`，原因是 401 返回的是错误 JSON，里面没有 choices；`int + str` 报 TypeError，改用 f-string 解决
+- 今天学会的：大模型是无状态的，上下文记忆要靠自己维护 messages（放在循环外面，user 和 assistant 都要 append）、`usage` 里的 token 统计（发送的 token 会越来越多，因为每轮都重发整段聊天记录）、`input` + `while True` + `break` / `continue`、失败时用 `messages.pop()` 删掉刚才那句
+
+## Day 05（12/26 – 12/27）
+- 卡点：JSON mode 只能返回对象，不能直接返回列表，要在 prompt 里写明格式 `{"items": [...]}`；`"category" in [...]` 检查的是 "category" 这个字符串，而不是它对应的值；validate 通过时返回了 "校验通过" 而不是 None；system 和 user 的指令冲突时，模型听 system 的，所以重试修不好 prompt 本身写错的问题；`append` 和 `extend` 用混了，导致列表套列表
+- 今天学会的：system 角色、`response_format: json_object`、`json.loads`、`isinstance`、`enumerate`、`JSONDecodeError`、用自己造的错误数据做单元测试、「格式校验 + 错误信息拼回 prompt + 重试」、`for...else`、`os.path.exists` + `json.load` 追加写文件、用字典按类别汇总
+- 待优化：validate 只返回第一个错误，导致模型要一个一个地改，多花了重试次数
+
+## Day 06（12/28）
+- 卡点：第一次用了 Tavily 的 Python SDK，违反了第 1 周不用 SDK 的规定，后来在 API Reference 里找到网址、POST 和 Bearer 的写法，用 requests 重写；把文档示例里的参数全抄了过来，跑通后删到只剩 query 和 max_results；`"query": "question"` 变量名外面多加了引号（第三次犯这类错误：变量名外面不要加引号）
+- 今天学会的：拿到陌生文档先找 API Reference（网址、请求方法、key 放在哪里、参数）；照着示例跑通之后，删掉自己不懂的参数；learngitbranching 基础篇
+
+## Day 07（12/28）
+- 卡点：（待补）
+- 今天学会的：不看旧代码，从零重写了 Day 04 的多轮聊天程序；写了第 1 周的 README

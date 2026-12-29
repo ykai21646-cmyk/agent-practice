@@ -49,4 +49,22 @@ TAVILY_API_KEY=
 
 ## 学习日志
 
-每天的用时、卡点和收获见 [log.md](log.md)。
+每天的卡点和收获见 [log.md](log.md)。
+
+## 想跟着这份题单一起学？
+
+仓库里有两样东西可以直接拿去用：
+
+- **题单原文**：根目录下的 `Agent 练手题单：21 天调通计划.md`
+- **陪练 skill**：[`skills/agent-21day-coach/SKILL.md`](skills/agent-21day-coach/SKILL.md)。它会让 Claude 当你的陪练老师，按「Exercism 热身 → 当天任务」的顺序，一次只讲一步，只给提示不给答案，需要查文档的地方会提醒你自己去找
+
+**在 Claude 网页版或桌面版里使用：**
+
+1. 下载 `skills/agent-21day-coach/SKILL.md` 这个文件
+2. 打开 claude.ai/plugins，点「Add」→「Upload plugin」，选中刚下载的 `SKILL.md`
+3. 个人账号需要先打开 Settings › Capabilities 里的「Code execution and file creation」
+4. 新开一个对话，说「开始 day01」或者「热身做完了，开始 dayXX」
+
+**在 Claude Code 里使用：** 把 `skills/agent-21day-coach` 整个文件夹复制到 `~/.claude/skills/` 下面。
+
+**开始之前要准备的：** 一个 GitHub 账号、一个 Exercism 账号（用 GitHub 登录就行），以及第 4 天开始要用的大模型 API key（DeepSeek 或 OpenAI 都可以）。
