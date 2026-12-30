@@ -28,3 +28,7 @@
 ## Day 07（12/28）
 - 卡点：（待补）
 - 今天学会的：不看旧代码，从零重写了 Day 04 的多轮聊天程序；写了第 1 周的 README
+
+## Day 08（12/29）
+- 卡点：`get_weather` 的 return 写在了 for 循环里面，只返回了 1 天的天气；第一次带 tools 请求报 400，读错误信息发现这个模型的 tools 和 `reasoning_effort` 冲突，加上 `"reasoning_effort": "none"` 解决；`arguments` 是字符串不是字典，要先 `json.loads`；问「北京和上海谁更冷」时打印出 None，打印整个 response 才发现模型一次只查一个城市，第二次请求又返回了纸条，所以改成了循环；循环里 append 成了 `response["content"]`，报错 `messages[1]` 是 null
+- 今天学会的：Function Calling 的完整流程（模型写 tool_calls → 代码执行函数 → 用 `role: "tool"` + `tool_call_id` 把结果交回 → 模型给出最终回答）、函数永远是自己的代码执行的、tools schema 的写法、`**args` 解包传参、工具出错时把错误当结果返回而不是退出、最小 Agent 循环（最多 5 轮，没有 tool_calls 就 break，`for...else` 处理超出轮数）、看不懂返回结果就打印整个对象
