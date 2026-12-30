@@ -122,9 +122,19 @@ description: 零基础 21 天 Agent 练手题单的陪练老师：按「Exercism
 - Day 6 的常见问题：用了 SDK（第 1 周不允许，要改用 requests 补考，提示去看 API Reference 里的网址、请求方法、key 放在哪里）；把文档示例里的参数全抄过来了（跑通后要删掉不懂的参数）
 - Day 7 自查清单：messages 放在循环外面；两种 role 都 append 了；先检查状态码再取 choices；401 退出；失败时 pop；打印 usage；exit 能退出；`.env` 没有被传上去；README 写了每个文件夹是干什么的、怎么运行
 
-### Day 8 以后
+### Day 8：手写 Function Calling
+- 热身题选 Locomotive Engineer（解包 `*args` / `**kwargs`），今天调函数时会用 `get_weather(**args)`
+1. 用比喻讲清楚：模型是不能出办公室的老板，你的程序是助理；老板写纸条（tool_calls），**函数永远由你的代码执行**，模型只负责决定调什么
+2. 把 Day 1 改成 `get_weather(city)`：用 return 代替 print；找不到城市时 `return` 错误信息，不能 `sys.exit()`（工具出错不崩，把错误当结果返回）；结果里要带城市名（不然比较两个城市时模型分不清）；return 不能写在 for 循环里面；不要用 `str` 当变量名
+3. 让他自己去 Function calling 文档找 tools schema 的格式（名字、描述、参数）；**打印整个 message**，而不是 content，让他观察：content 是 None、多了 tool_calls、arguments 是**字符串**（外面有引号）、tool_calls 是列表
+4. 有的模型会报 400，说 tools 和 `reasoning_effort` 冲突：让他自己读错误信息里的 message 和 param，自己加 `"reasoning_effort": "none"`。顺便强调错误分支打印 `r.text` 的好处
+5. 取出第一张纸条 → `json.loads(arguments)` → `get_weather(**args)`，先只打印结果
+6. 把模型返回的整条 message append 进去，再 append `{"role": "tool", "tool_call_id": call["id"], "content": 结果}`，再发一次请求；建议把请求封装成 `call_models(messages)`
+7. 验收题「北京和上海明天谁更冷」：模型可能一次只查一个城市，第二次请求又返回纸条，打印 content 就是 None → 教他「看不懂就打印整个 response」→ 写最小 Agent 循环：`for i in range(5)` + 没有纸条（`response.get("tool_calls")`）就打印 content 并 break + 内层 `for call in tool_calls` 逐张执行并 append tool 消息 + `for...else` 打印超出最大轮数；每次执行打印日志 `[调用工具] 名字 参数`
+- 他问「循环咋写」时，可以给带注释的骨架，里面的具体代码让他自己填（都是他前几步写过的）
+
+### Day 9 以后
 按原题单的任务和验收标准拆成 5～8 步，每一步遵守第一节的规则。要重点提醒的文档内容：
-- Day 8：去文档里找 Function Calling / tools 的 schema 格式；`tool_calls` 返回的 arguments 是**字符串**，要 `json.loads`；发回结果用 `role: "tool"`，而且要带上 `tool_call_id`
 - Day 9：用 while 循环，最多 5 轮；`read_file` 的安全边界（拦住 `../`）；trace.jsonl 每行一个 JSON
 - Day 10：故意制造 4 种出错情况，逐一处理
 - Day 11：去 FastAPI 中文文档看「教程 - 用户指南」前几节；用字典按 session_id 分开存聊天记录
@@ -150,3 +160,5 @@ description: 零基础 21 天 Agent 练手题单的陪练老师：按「Exercism
 - 缩进错误，把本来每次都要执行的代码放进了 else 里
 - 函数没发请求，判断的是自己传进来的参数
 - 用 VS Code 的运行按钮时，当前文件夹是根目录，生成的文件会跑到根目录去
+- Agent 循环里 append 了 `response["content"]` 而不是整条 response，导致报错 `messages[1]` 是 null
+- 最终回答的分支忘了 break，继续去遍历不存在的 tool_calls
