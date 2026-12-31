@@ -36,3 +36,7 @@
 ## Day 09（12/30）
 - 卡点：calculator 的 eval 写在了 for 循环的 else 里，只检查了第一个字符就执行，`1+__import__('os').getcwd()` 能绕过检查（安全漏洞）；return 的是传进来的表达式而不是计算结果；`except: Exception` 写法错误，函数返回了 None；read_file 里 `open("path")` 变量名外面又加了引号，而且 except 把错误写死成「文件不存在」，把真正的问题藏起来了；计时用 `perf_counter` 开始、`time.time` 结束，两块表混用，算出了 57 年
 - 今天学会的：`eval` 很危险，要先逐个字符检查白名单、全部检查完再执行；`try / except Exception as e` 把真实错误信息返回给模型；用 `os.path.abspath` 把 `..` 算掉，再用 `startswith(base + os.sep)` 判断路径是否在 data 文件夹里；安全边界必须写在工具代码里，不能指望模型自己拒绝（模型真的去读了 `../.env`）；用字典 `TOOLS[name](**args)` 分发工具；jsonl 每行一个 JSON，用 `"a"` 模式追加；`time.perf_counter()` 测耗时，网络请求比本地操作慢上千倍
+
+## Day 10（12/31）
+- 卡点：工具不存在时，通用的 try/except 虽然接住了，但模型收到的只是 `'get_weather'`（KeyError 的报错信息），根本看不懂，所以要单独检查并写清楚错误说明；JSON 解析失败时，终端日志没打印、trace 里 args 是 null，事后看不出模型传了什么，要记录原始的 arguments 字符串；测试用的临时代码忘了删；批量跑 10 个问题全是 True，但仔细看发现：模型有时不调计算器自己心算、把「阿斯顿发生的」截成「阿斯顿」查到了一个真实的地方、夸大自己的能力（说会翻译写代码）
+- 今天学会的：Agent 永远不能崩，出错时把清楚的错误说明作为工具结果交给模型，模型会自己补救（JSON 坏了会重新生成，还换成了 Beijing）；在循环层统一加 try/except 作为最后一道防线；每一张 tool_call 都必须有对应 tool_call_id 的回复；`MAX_ROUNDS` 常量 + 给用户看得懂的提示；把 Agent 包装成 `run_agent(question)` 函数，用元组返回（回答, 是否成功）；读 questions.txt 批量测试并统计；「程序没崩」不等于「回答正确」，要判断对错得事先写好期望；同一个问题每次跑的结果可能不一样

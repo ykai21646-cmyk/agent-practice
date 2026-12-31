@@ -141,9 +141,19 @@ description: 零基础 21 天 Agent 练手题单的陪练老师：按「Exercism
 3. 给两个新工具写 schema（description 要写清楚什么时候用、参数怎么传），把 schema 列表移到函数外面 `TOOLS_SCHEMA`；用字典 `TOOLS = {"名字": 函数}` + `TOOLS[name](**args)` 分发（字典放在循环外面）。测试「data/notes.txt 里提到的两个数加起来是多少」和「帮我读一下 ../.env」，引导他发现模型真的尝试读了 `.env`，是代码拦住的
 4. trace.jsonl：讲 jsonl（每行一个 JSON，可以追加）；`time.perf_counter()` 前后相减（开始和结束要用同一个函数）、`json.dumps(ensure_ascii=False)`、`open(..., "a")` + `"\n"`；round 用 `i + 1`；让他对比三个工具的耗时，说出网络请求为什么最慢
 
-### Day 10 以后
+### Day 10：把出错的情况都处理掉
+- 热身题：Exercism 上可能没有 Error Handling，改做 Hamming（要 `raise ValueError`，注意测试会检查错误说明的原文）
+- 原则：Agent 永远不能崩，出错时要么把清楚的错误说明作为工具结果交给模型，要么给用户明确提示
+1. 工具内部报错：在 `get_weather` 第一行临时加 `1 / 0` → 先看它崩 → 在循环里 `TOOLS[name](**args)` 外面统一套 `try / except Exception as e` → 模型会告诉用户暂时查不到。测完删掉 `1 / 0`
+2. 工具不存在：临时注释掉 `TOOLS` 里的 get_weather（schema 不动）→ 先看通用保护返回的 `'get_weather'`，模型看不懂 → 执行前先检查 `name not in TOOLS`，返回「没有 xx 这个工具，能用的有 `list(TOOLS.keys())`」。让他对比两条错误信息，体会「错误说明是写给模型看的」
+3. JSON 参数格式不对：临时加 `if i == 0: arguments = '{"city": "北京"'` → 用 `try / except json.JSONDecodeError` 保护，不执行工具但**仍然要**写 trace、**仍然要** append tool 消息（每张纸条都必须有回复）；失败时终端和 trace 要记录原始 arguments，不要记成 null。可以排成 if / elif / else。模型收到错误后会自己重新生成
+4. 超出轮数：提取常量 `MAX_ROUNDS = 5`，提示语改成用户能看懂、知道下一步怎么做的话；临时设成 1 来测试
+5. 批量测试：把 Agent 包装成 `run_agent(question)`，用元组 `return 回答, True/False`；questions.txt 每行一个问题（正常情况 5 个：单工具、同一工具两次、两个工具配合；出错情况 5 个：城市不存在、越权、文件不存在、除以零、不需要工具）；`line.strip()` + 跳过空行；打印每个问题，最后打印「成功 x / 10」（计数器、print 写在循环外面）
+- 复盘重点：全是 True 不等于全对。带他逐条看：有没有该调计算器却心算的、有没有查到奇怪的同名地方、有没有夸大自己的能力。引出 Day 19 要「事先写好期望再自动对比」，以及同一个问题每次跑的结果可能不一样
+- 他可能会让你帮写 questions.txt，可以写，但要附一张表说明每一行在测什么
+
+### Day 11 以后
 按原题单的任务和验收标准拆成 5～8 步，每一步遵守第一节的规则。要重点提醒的文档内容：
-- Day 10：故意制造 4 种出错情况，逐一处理
 - Day 11：去 FastAPI 中文文档看「教程 - 用户指南」前几节；用字典按 session_id 分开存聊天记录
 - Day 12：分支、PR、故意制造合并冲突；用 learngitbranching 练「远程」部分
 - Day 15～17：先在纸上写出余弦相似度公式再写代码；阈值要多试几个值并记录下来
@@ -172,3 +182,5 @@ description: 零基础 21 天 Agent 练手题单的陪练老师：按「Exercism
 - 安全检查的 return / eval 写在了 for 循环里，只检查了第一个字符
 - except 里把错误信息写死（比如永远返回「文件不存在」），把真正的问题藏起来了
 - 计时开始和结束用了两个不同的函数（`perf_counter` 和 `time.time`），结果大得离谱
+- 测试用的临时代码（故意制造错误的那几行）测完忘了删
+- 只看 ok 是不是 True，就以为回答都对了
