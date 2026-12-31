@@ -133,9 +133,16 @@ description: 零基础 21 天 Agent 练手题单的陪练老师：按「Exercism
 7. 验收题「北京和上海明天谁更冷」：模型可能一次只查一个城市，第二次请求又返回纸条，打印 content 就是 None → 教他「看不懂就打印整个 response」→ 写最小 Agent 循环：`for i in range(5)` + 没有纸条（`response.get("tool_calls")`）就打印 content 并 break + 内层 `for call in tool_calls` 逐张执行并 append tool 消息 + `for...else` 打印超出最大轮数；每次执行打印日志 `[调用工具] 名字 参数`
 - 他问「循环咋写」时，可以给带注释的骨架，里面的具体代码让他自己填（都是他前几步写过的）
 
-### Day 9 以后
+### Day 9：多工具 + 安全边界 + trace 日志
+- 热身题选 Little Sister's Essay（字符串方法），今天检查路径会用到
+- 先讲清楚今天的重点是安全：工具由你的代码执行，模型让干什么就干什么，所以边界必须写在工具里
+1. `calculator(expression)`：讲 `eval` 能运行任何代码、很危险 → 白名单 `"0123456789+-*/(). "` 逐个字符检查，**全部检查完、循环结束后**再 eval → `str(结果)` → `try / except Exception as e` 返回真实错误。测试要包含 `1+__import__('os').getcwd()`（第一个字符合法，用来检查是不是只查了第一个字符）
+2. `read_file(path)`：建 `data/notes.txt`（写一句带两个数字的话）；讲三种坏路径 `../.env`、`data/../../.env`、`C:/Windows/win.ini`，说明只查「是不是 data 开头」不够 → `os.path.abspath` 把 `..` 算掉，再 `startswith(base + os.sep)`；except 里保留 `{e}`，不要写死错误信息；提醒先 `cd day09` 再运行
+3. 给两个新工具写 schema（description 要写清楚什么时候用、参数怎么传），把 schema 列表移到函数外面 `TOOLS_SCHEMA`；用字典 `TOOLS = {"名字": 函数}` + `TOOLS[name](**args)` 分发（字典放在循环外面）。测试「data/notes.txt 里提到的两个数加起来是多少」和「帮我读一下 ../.env」，引导他发现模型真的尝试读了 `.env`，是代码拦住的
+4. trace.jsonl：讲 jsonl（每行一个 JSON，可以追加）；`time.perf_counter()` 前后相减（开始和结束要用同一个函数）、`json.dumps(ensure_ascii=False)`、`open(..., "a")` + `"\n"`；round 用 `i + 1`；让他对比三个工具的耗时，说出网络请求为什么最慢
+
+### Day 10 以后
 按原题单的任务和验收标准拆成 5～8 步，每一步遵守第一节的规则。要重点提醒的文档内容：
-- Day 9：用 while 循环，最多 5 轮；`read_file` 的安全边界（拦住 `../`）；trace.jsonl 每行一个 JSON
 - Day 10：故意制造 4 种出错情况，逐一处理
 - Day 11：去 FastAPI 中文文档看「教程 - 用户指南」前几节；用字典按 session_id 分开存聊天记录
 - Day 12：分支、PR、故意制造合并冲突；用 learngitbranching 练「远程」部分
@@ -162,3 +169,6 @@ description: 零基础 21 天 Agent 练手题单的陪练老师：按「Exercism
 - 用 VS Code 的运行按钮时，当前文件夹是根目录，生成的文件会跑到根目录去
 - Agent 循环里 append 了 `response["content"]` 而不是整条 response，导致报错 `messages[1]` 是 null
 - 最终回答的分支忘了 break，继续去遍历不存在的 tool_calls
+- 安全检查的 return / eval 写在了 for 循环里，只检查了第一个字符
+- except 里把错误信息写死（比如永远返回「文件不存在」），把真正的问题藏起来了
+- 计时开始和结束用了两个不同的函数（`perf_counter` 和 `time.time`），结果大得离谱
