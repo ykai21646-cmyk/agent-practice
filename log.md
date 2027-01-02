@@ -40,3 +40,7 @@
 ## Day 10（12/31）
 - 卡点：工具不存在时，通用的 try/except 虽然接住了，但模型收到的只是 `'get_weather'`（KeyError 的报错信息），根本看不懂，所以要单独检查并写清楚错误说明；JSON 解析失败时，终端日志没打印、trace 里 args 是 null，事后看不出模型传了什么，要记录原始的 arguments 字符串；测试用的临时代码忘了删；批量跑 10 个问题全是 True，但仔细看发现：模型有时不调计算器自己心算、把「阿斯顿发生的」截成「阿斯顿」查到了一个真实的地方、夸大自己的能力（说会翻译写代码）
 - 今天学会的：Agent 永远不能崩，出错时把清楚的错误说明作为工具结果交给模型，模型会自己补救（JSON 坏了会重新生成，还换成了 Beijing）；在循环层统一加 try/except 作为最后一道防线；每一张 tool_call 都必须有对应 tool_call_id 的回复；`MAX_ROUNDS` 常量 + 给用户看得懂的提示；把 Agent 包装成 `run_agent(question)` 函数，用元组返回（回答, 是否成功）；读 questions.txt 批量测试并统计；「程序没崩」不等于「回答正确」，要判断对错得事先写好期望；同一个问题每次跑的结果可能不一样
+
+## Day 11（1/1）
+- 卡点：`python main.py` 和直接输入 `main.py` 都没能启动服务器，要用 `fastapi dev main.py`；第一版直接 `return request`，没有按要求组装返回的字典；少了字段时一开始猜是 401，实际测试是 422；Windows PowerShell 里 `curl` 是别的命令的别名，要写 `curl.exe`，JSON 放进 body.json 用 `-d "@body.json"` 发送，避免引号问题；问「今天」的天气时模型说查不到，原因是 get_weather 用 `range(1, 4)` 跳过了今天，是工具给的信息不够，不是模型的错
+- 今天学会的：从调用别人的 API 变成自己提供 API；FastAPI 的 `@app.post`、用 `class ...(BaseModel)` 定义请求体，FastAPI 会自动校验，格式不对返回 422；`/docs` 是自动生成的接口文档，可以直接在网页上测试；用了 `requests` 这种同步库就写 `def` 而不是 `async def`；服务器里不能 `sys.exit()`，否则整个服务都停了；被 import 的文件里不能留 `input` 这类顶层代码；用全局字典 `sessions` 按 session_id 分开存聊天记录，列表传进函数不会复制（热身题 Q1），所以函数里 append 的内容会留在字典里；内存里的 sessions 重启就没了，正式上线要存数据库

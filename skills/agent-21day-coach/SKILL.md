@@ -152,9 +152,18 @@ description: 零基础 21 天 Agent 练手题单的陪练老师：按「Exercism
 - 复盘重点：全是 True 不等于全对。带他逐条看：有没有该调计算器却心算的、有没有查到奇怪的同名地方、有没有夸大自己的能力。引出 Day 19 要「事先写好期望再自动对比」，以及同一个问题每次跑的结果可能不一样
 - 他可能会让你帮写 questions.txt，可以写，但要附一张表说明每一行在测什么
 
-### Day 11 以后
+### Day 11：用 FastAPI 包成接口
+- 热身题选 Ellen's Alien Game（类），FastAPI 的请求体就是一个类
+- 先讲清楚：以前是「点菜的客人」调用别人的 API，今天是「开店的后厨」提供自己的 API
+1. 让他自己看 FastAPI 中文文档「教程 - 用户指南」→「第一步」，装包、写最简单的例子、用 `fastapi dev main.py` 启动（`python main.py` 不会启动服务器）；访问 `127.0.0.1:8000` 和 `/docs`。顺便带他看终端里服务器这一边的日志（GET / 200、favicon 404），解释 127.0.0.1 就是自己的电脑
+2. 看文档「请求体」页：`class ChatRequest(BaseModel)` + `@app.post("/chat")`，先只原样返回 `{"session_id", "reply": "你说的是：..."}`（用 `request.message` 取属性）。把 `async def` 改成 `def`（Agent 用的 requests 是同步库）。在 `/docs` 里 Try it out，再删掉 message 字段测试，看到 422，说明校验是 FastAPI 根据类自动做的（对比 Day 5 手写的 validate）。他如果靠猜回答状态码，要让他真的去测
+3. 接入 Agent：复制 day10 的 agent.py 和 data，删掉文件底部的 input 和批量测试代码（import 时顶层代码会执行）；`call_models` 里的 `sys.exit()` 改成返回 `{"content": "错误说明"}`（服务器里退出等于关店）；`run_agent` 多返回一个 `tools_used` 列表；main.py 里 `from agent import run_agent`。提醒先 `cd day11` 再启动
+4. 分 session：先用同一个 session 测「我叫小王 → 我叫什么」发现记不住 → 全局 `sessions = {}`，没有就建空列表，`run_agent(question, messages)` 往传进来的列表里 append。用热身题 Q1（`b = nums` 不复制列表）解释为什么字典里的记录会跟着变。测试 001 / 002 两个 session 互不串话。提一句：存在内存里，重启就没了
+5. curl：另开一个终端；Windows PowerShell 要用 `curl.exe`；JSON 写进 `body.json`，用 `curl.exe -X POST http://127.0.0.1:8000/chat -H "Content-Type: application/json" -d "@body.json"`，对照 Day 2 解释 -X、-H、-d
+- 可能出现的情况：问「今天」天气时模型说查不到，因为 get_weather 跳过了今天。借此说明「答得不对，也可能是工具给的信息不够」
+
+### Day 12 以后
 按原题单的任务和验收标准拆成 5～8 步，每一步遵守第一节的规则。要重点提醒的文档内容：
-- Day 11：去 FastAPI 中文文档看「教程 - 用户指南」前几节；用字典按 session_id 分开存聊天记录
 - Day 12：分支、PR、故意制造合并冲突；用 learngitbranching 练「远程」部分
 - Day 15～17：先在纸上写出余弦相似度公式再写代码；阈值要多试几个值并记录下来
 - Day 19～20：评估集和统计，要能回答「哪一类最容易失败」「最慢的一次慢在哪一步」
@@ -184,3 +193,5 @@ description: 零基础 21 天 Agent 练手题单的陪练老师：按「Exercism
 - 计时开始和结束用了两个不同的函数（`perf_counter` 和 `time.time`），结果大得离谱
 - 测试用的临时代码（故意制造错误的那几行）测完忘了删
 - 只看 ok 是不是 True，就以为回答都对了
+- 没有真的去测试，靠猜回答结果（比如猜少字段会返回 401）
+- 在服务器代码里用 `sys.exit()`，或者被 import 的文件里留着 `input()`
